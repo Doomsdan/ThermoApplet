@@ -1,0 +1,17 @@
+[project]
+name = "thermoapplet"
+version = "0.1.0"
+description = "Proof-of-concept thermodynamic calculation core for ThermoApplet."
+requires-python = ">=3.13"
+dependencies = [
+  "CoolProp==7.2.0",
+  "numpy==2.4.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+

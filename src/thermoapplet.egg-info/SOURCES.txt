@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/thermoapplet/__init__.py
+src/thermoapplet/components.py
+src/thermoapplet/state.py
+src/thermoapplet/streams.py
+src/thermoapplet.egg-info/PKG-INFO
+src/thermoapplet.egg-info/SOURCES.txt
+src/thermoapplet.egg-info/dependency_links.txt
+src/thermoapplet.egg-info/requires.txt
+src/thermoapplet.egg-info/top_level.txt
