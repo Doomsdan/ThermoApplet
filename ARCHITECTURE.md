@@ -95,8 +95,9 @@ The application code should keep CoolProp behind a small state API. That keeps t
 Recommended near-term language split for a desktop-first app:
 
 - Python for the thermodynamic core and solver prototype.
-- TypeScript/React for the node-editor UI, because it gives strong browser compatibility and a mature visual interaction ecosystem.
-- Tauri as the preferred desktop shell if the app can call the Python core through a local sidecar process or packaged command API.
+- PySide6 for the first desktop-first Baukasten prototype with drag-and-drop, fixed ports, stream selection, and a properties panel.
+- TypeScript/React remains a possible later UI path if browser parity becomes more important.
+- Tauri remains a possible later desktop shell if the app should wrap a browser-native UI and call the Python core through a local sidecar process or packaged command API.
 - Electron as a fallback if the project needs easier bundling of a heavier desktop runtime or Node-specific integrations.
 
 This keeps the numerical side productive while making the desktop app the main deliverable instead of a web app that merely happens to be installable.
@@ -139,13 +140,11 @@ Implemented now:
 - Ideal pump component.
 - Constant-pressure heater component.
 - Terminal example for an open pump-heater chain.
-- Rudimentary desktop GUI for the fixed pump-heater chain with process-schematic component symbols.
+- PySide6 desktop GUI prototype with a component palette, fixed ports, stream numbering, clickable stream markers, a right-side properties panel, a calculate button, and JSON save/load.
 
 Explicitly not implemented yet:
 
-- Free visual graph editor.
+- Full component library beyond pump and heater.
 - Closed-loop cycle solving.
-- Component libraries beyond pump and heater.
 - Pressure losses, efficiencies below 100 %, heat duties, and validation UI.
-- Persistence format for user-built graphs.
 - Multiple user-selectable state input modes.

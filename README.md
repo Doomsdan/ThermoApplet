@@ -13,10 +13,20 @@ python -m venv .venv
 
 The example simulates liquid water flowing through an ideal pump and a constant-pressure heater.
 
-## Run the desktop GUI
+## Run the desktop GUI with Conda
 
 ```powershell
-.\.venv\Scripts\python.exe -m thermoapplet.gui
+C:\Users\PC\anaconda3\Scripts\conda.exe create -y -p .\.conda\pyside -c conda-forge python=3.13 pyside6=6.11.1 coolprop numpy
+.\scripts\run_gui_conda.ps1
 ```
 
-The first desktop GUI is a rudimentary fixed pump-heater chain. It uses process-schematic component symbols, lets you change inlet, pump, and heater values, and displays the resulting water/steam state table.
+The desktop GUI uses PySide6 from conda-forge. This avoids the native Qt DLL issue seen with the pip wheel in the current Anaconda-based Python environment.
+
+The current GUI is a first Baukasten prototype: drag pump or heater components from the palette, connect fixed ports, edit component and stream values in the right-side panel, calculate via button, and save/load projects as JSON.
+
+Smoke test:
+
+```powershell
+$env:PYTHONPATH='src'
+.\.conda\pyside\python.exe -m thermoapplet.gui --smoke-test
+```

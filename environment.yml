@@ -1,0 +1,9 @@
+name: thermoapplet-pyside
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - pyside6=6.11.1
+  - coolprop=7.1.0
+  - numpy=2.4.6
+
