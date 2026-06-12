@@ -12,6 +12,9 @@ class ThermoAppletGui(tk.Tk):
         super().__init__()
         self.title("ThermoApplet - Desktop PoC")
         self.minsize(980, 620)
+        
+        # Fenster maximiert starten (Vollbild, aber mit Taskleiste und Titelzeile)
+        self.state("zoomed")
 
         self.vars = {
             "fluid": tk.StringVar(value="Water"),
@@ -221,61 +224,212 @@ class ThermoAppletGui(tk.Tk):
         width = max(self.canvas.winfo_width(), 700)
         height = max(self.canvas.winfo_height(), 200)
         center_y = height // 2
-        nodes = [
-            (90, "Feedwater", "1"),
-            (width // 2 - 110, "Pump", "2"),
-            (width // 2 + 110, "Heater", "3"),
-            (width - 90, "Outlet", "4"),
+        pipe_color = "#2f5d7c"
+        equipment_color = "#20252b"
+
+        inlet_x = 70
+        pump_x = width // 2 - 150
+        heater_x = width // 2 + 130
+        outlet_x = width - 70
+
+        pump_radius = 42
+        heater_width = 138
+        heater_height = 78
+
+        pipe_segments = [
+            (inlet_x + 42, pump_x - pump_radius),
+            (pump_x + pump_radius, heater_x - heater_width // 2),
+            (heater_x + heater_width // 2, outlet_x - 42),
         ]
+        for start_x, end_x in pipe_segments:
+            self._draw_arrow(start_x, end_x, center_y, pipe_color)
 
-        self.canvas.create_line(35, center_y, width - 35, center_y, fill="#2f5d7c", width=4)
-        for left, right in zip(nodes, nodes[1:]):
-            self._draw_arrow(left[0] + 54, right[0] - 54, center_y)
-
-        for x, label, number in nodes:
-            self.canvas.create_oval(
-                x - 44,
-                center_y - 44,
-                x + 44,
-                center_y + 44,
-                fill="#ffffff",
-                outline="#2f5d7c",
-                width=3,
-            )
-            self.canvas.create_text(
-                x,
-                center_y - 8,
-                text=number,
-                fill="#2f5d7c",
-                font=("Segoe UI", 18, "bold"),
-            )
-            self.canvas.create_text(
-                x,
-                center_y + 22,
-                text=label,
-                fill="#20252b",
-                font=("Segoe UI", 10),
-            )
+        self._draw_boundary_arrow(inlet_x, center_y, "Feedwater")
+        self._draw_pump_symbol(pump_x, center_y, pump_radius, pipe_color, equipment_color)
+        self._draw_heater_symbol(
+            heater_x,
+            center_y,
+            heater_width,
+            heater_height,
+            pipe_color,
+            equipment_color,
+        )
+        self._draw_boundary_arrow(outlet_x, center_y, "Outlet")
 
         self.canvas.create_text(
             28,
             24,
-            text="Fixed PoC graph",
+            text="Fixed process schematic",
             fill="#20252b",
             anchor="w",
             font=("Segoe UI", 13, "bold"),
         )
 
-    def _draw_arrow(self, start_x: int, end_x: int, y: int) -> None:
+    def _draw_arrow(
+        self,
+        start_x: int,
+        end_x: int,
+        y: int,
+        color: str = "#2f5d7c",
+    ) -> None:
         self.canvas.create_line(
             start_x,
             y,
             end_x,
             y,
-            fill="#2f5d7c",
+            fill=color,
             width=4,
             arrow=tk.LAST,
             arrowshape=(14, 18, 7),
+        )
+
+    def _draw_boundary_arrow(
+        self,
+        x: int,
+        y: int,
+        label: str,
+    ) -> None:
+        points = [
+            x - 34,
+            y - 22,
+            x + 32,
+            y,
+            x - 34,
+            y + 22,
+        ]
+        self.canvas.create_polygon(
+            points,
+            fill="#ffffff",
+            outline="#2f5d7c",
+            width=3,
+        )
+        self.canvas.create_text(
+            x,
+            y + 48,
+            text=label,
+            fill="#20252b",
+            font=("Segoe UI", 10),
+        )
+
+    def _draw_pump_symbol(
+        self,
+        x: int,
+        y: int,
+        radius: int,
+        pipe_color: str,
+        equipment_color: str,
+    ) -> None:
+        self.canvas.create_oval(
+            x - radius,
+            y - radius,
+            x + radius,
+            y + radius,
+            fill="#ffffff",
+            outline=equipment_color,
+            width=3,
+        )
+        self.canvas.create_polygon(
+            x - 18,
+            y - 24,
+            x + 25,
+            y,
+            x - 18,
+            y + 24,
+            fill="#ffffff",
+            outline=pipe_color,
+            width=3,
+        )
+        self.canvas.create_line(
+            x - 26,
+            y,
+            x - radius,
+            y,
+            fill=pipe_color,
+            width=4,
+        )
+        self.canvas.create_line(
+            x + 25,
+            y,
+            x + radius,
+            y,
+            fill=pipe_color,
+            width=4,
+        )
+        self._draw_equipment_label(x, y + radius + 22, "Pumpe")
+
+    def _draw_heater_symbol(
+        self,
+        x: int,
+        y: int,
+        width: int,
+        height: int,
+        pipe_color: str,
+        equipment_color: str,
+    ) -> None:
+        left = x - width // 2
+        right = x + width // 2
+        top = y - height // 2
+        bottom = y + height // 2
+
+        self.canvas.create_rectangle(
+            left,
+            top,
+            right,
+            bottom,
+            fill="#ffffff",
+            outline=equipment_color,
+            width=3,
+        )
+        self.canvas.create_line(
+            left,
+            y,
+            right,
+            y,
+            fill=pipe_color,
+            width=4,
+        )
+        coil_points = [
+            left + 18,
+            y - 22,
+            left + 34,
+            y + 22,
+            left + 50,
+            y - 22,
+            left + 66,
+            y + 22,
+            left + 82,
+            y - 22,
+            left + 98,
+            y + 22,
+            left + 116,
+            y - 22,
+        ]
+        self.canvas.create_line(
+            *coil_points,
+            fill="#a6432d",
+            width=3,
+            smooth=False,
+        )
+        for arrow_x in (x - 34, x, x + 34):
+            self.canvas.create_line(
+                arrow_x,
+                bottom + 30,
+                arrow_x,
+                bottom + 8,
+                fill="#a6432d",
+                width=2,
+                arrow=tk.LAST,
+                arrowshape=(9, 12, 5),
+            )
+        self._draw_equipment_label(x, bottom + 50, "Erhitzer")
+
+    def _draw_equipment_label(self, x: int, y: int, label: str) -> None:
+        self.canvas.create_text(
+            x,
+            y,
+            text=label,
+            fill="#20252b",
+            font=("Segoe UI", 10, "bold"),
         )
 
 
@@ -301,4 +455,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

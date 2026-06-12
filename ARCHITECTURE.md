@@ -139,7 +139,7 @@ Implemented now:
 - Ideal pump component.
 - Constant-pressure heater component.
 - Terminal example for an open pump-heater chain.
-- Rudimentary desktop GUI for the fixed pump-heater chain.
+- Rudimentary desktop GUI for the fixed pump-heater chain with process-schematic component symbols.
 
 Explicitly not implemented yet:
 

@@ -19,4 +19,4 @@ The example simulates liquid water flowing through an ideal pump and a constant-
 .\.venv\Scripts\python.exe -m thermoapplet.gui
 ```
 
-The first desktop GUI is a rudimentary fixed pump-heater chain. It lets you change inlet, pump, and heater values and displays the resulting water/steam state table.
+The first desktop GUI is a rudimentary fixed pump-heater chain. It uses process-schematic component symbols, lets you change inlet, pump, and heater values, and displays the resulting water/steam state table.
