@@ -8,10 +8,12 @@ dependencies = [
   "numpy==2.4.6",
 ]
 
+[project.scripts]
+thermoapplet-gui = "thermoapplet.gui:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [build-system]
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
-

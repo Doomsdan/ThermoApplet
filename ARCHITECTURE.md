@@ -8,6 +8,15 @@ ThermoApplet will let learners assemble digital thermal power plants from visual
 - Edges are material connections carrying a mass flow and a thermodynamic state.
 - A solver propagates and reconciles pressure, temperature, enthalpy, entropy, phase, and mass flow through the graph.
 
+The product direction is didactic rather than high-fidelity plant engineering. The system should help learners experiment, compare trends, and build intuition. It should prefer understandable diagnostics, forgiving defaults, and visible cause-effect relationships over maximum industrial detail.
+
+The application should eventually run both, with a desktop-first product focus:
+
+- As a desktop app for the primary learning experience.
+- In the browser as a compatible secondary target.
+
+That still favors a split architecture: a reusable thermodynamic calculation core plus a separate visual client. A browser-compatible UI can be packaged as a desktop app with a shell such as Tauri or Electron, while desktop-specific affordances such as local files, offline use, project saving, and richer window behavior should be treated as first-class requirements.
+
 This first proof of concept implements a minimal open graph:
 
 ```text
@@ -30,6 +39,16 @@ Initial PoC fields:
 - `phase`: optional human-readable phase from the property backend.
 
 The state should normally be created through factory methods such as `from_pressure_temperature` or `from_pressure_entropy` so that all dependent properties are calculated consistently by the selected thermodynamic backend.
+
+Users should not be forced into one fixed state input pair in the future GUI. The model should support several didactic input modes, for example:
+
+- Pressure and temperature.
+- Pressure and enthalpy.
+- Pressure and entropy.
+- Pressure and vapor quality.
+- Temperature and vapor quality.
+
+Internally, these user choices can map to a common state factory layer that asks the property backend for the remaining values.
 
 ### Connection / Stream
 
@@ -73,6 +92,15 @@ PropsSI("H", "P", pressure_pa, "T", temperature_k, "Water")
 
 The application code should keep CoolProp behind a small state API. That keeps the future GUI and graph solver independent from a specific property package and makes it possible to add alternatives later.
 
+Recommended near-term language split for a desktop-first app:
+
+- Python for the thermodynamic core and solver prototype.
+- TypeScript/React for the node-editor UI, because it gives strong browser compatibility and a mature visual interaction ecosystem.
+- Tauri as the preferred desktop shell if the app can call the Python core through a local sidecar process or packaged command API.
+- Electron as a fallback if the project needs easier bundling of a heavier desktop runtime or Node-specific integrations.
+
+This keeps the numerical side productive while making the desktop app the main deliverable instead of a web app that merely happens to be installable.
+
 ## Calculation Flow
 
 For an open, acyclic graph:
@@ -111,12 +139,13 @@ Implemented now:
 - Ideal pump component.
 - Constant-pressure heater component.
 - Terminal example for an open pump-heater chain.
+- Rudimentary desktop GUI for the fixed pump-heater chain.
 
 Explicitly not implemented yet:
 
-- GUI.
+- Free visual graph editor.
 - Closed-loop cycle solving.
 - Component libraries beyond pump and heater.
 - Pressure losses, efficiencies below 100 %, heat duties, and validation UI.
 - Persistence format for user-built graphs.
-
+- Multiple user-selectable state input modes.
